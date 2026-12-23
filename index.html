@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f97316">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="好物の屋 AI">
+<link rel="manifest" href="manifest.json">
+<title>好物の屋 AI 4.0</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202124;background:#f6f7f9}
+*{box-sizing:border-box}body{margin:0;padding:0 0 84px}header{background:linear-gradient(135deg,#f97316,#fb923c);color:white;padding:24px 18px 20px;border-radius:0 0 24px 24px}
+h1{font-size:23px;margin:0 0 6px}header p{margin:0;font-size:13px;opacity:.94}.wrap{padding:16px;max-width:760px;margin:auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-2px}.stat,.panel,.item{background:white;border-radius:16px;padding:14px;box-shadow:0 2px 10px #1822300a}
+.stat b{font-size:22px;display:block}.stat span{font-size:11px;color:#667085}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e7e7e7;display:flex;justify-content:space-around;padding:8px 2px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:none;color:#667085;font-size:11px;padding:6px 4px}nav button.active{color:#ea580c;font-weight:700}
+h2{font-size:17px;margin:20px 0 10px}.muted{color:#667085;font-size:12px}.row{display:flex;gap:8px;align-items:center}.between{justify-content:space-between}
+input,textarea,select{width:100%;border:1px solid #d0d5dd;border-radius:10px;padding:11px;font:inherit;background:#fff;margin:5px 0 9px}
+textarea{min-height:68px;resize:vertical}button.primary{background:#ea580c;color:white;border:0;border-radius:11px;padding:11px 14px;font-weight:700}
+button.secondary{background:#fff;color:#344054;border:1px solid #d0d5dd;border-radius:11px;padding:10px 12px}
+button.danger{background:#fff1f0;color:#b42318;border:0;border-radius:9px;padding:8px}
+.item{margin:9px 0}.item h3{font-size:15px;margin:0 0 6px}.tag{font-size:11px;color:#c2410c;background:#fff7ed;border-radius:20px;padding:4px 8px}
+.hidden{display:none!important}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.fieldlabel{font-size:12px;color:#475467;font-weight:600}
+progress{width:100%;height:9px;accent-color:#f97316}.notice{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:11px;font-size:12px;color:#9a3412;line-height:1.55}
+.smallbtn{font-size:12px;padding:7px 9px!important}.empty{text-align:center;color:#98a2b3;padding:24px 8px}
+</style>
+</head>
+<body>
+<header><h1>好物の屋 AI 4.0</h1><p>蝦皮分潤管理・AI 影片工作台｜人工確認發布</p></header>
+<div class="wrap">
+<section id="dashboard">
+<div class="stats">
+<div class="stat"><b id="countProducts">0</b><span>商品總數</span></div>
+<div class="stat"><b id="countLinks">0</b><span>分潤連結</span></div>
+<div class="stat"><b id="countVideos">0/50</b><span>今日排程</span></div>
+</div>
+<h2>今日工作台</h2>
+<div class="panel">
+<div class="row between"><b>每日影片目標</b><span class="tag" id="progressText">0 / 50 部</span></div>
+<progress id="progress" value="0" max="50"></progress>
+<p class="muted">先建立商品，再建立影片排程。完成素材後由你人工審核及發布。</p>
+<button class="primary" onclick="showTab('videos')">管理影片排程</button>
+</div>
+<h2>重要提醒</h2>
+<div class="notice">目前版本會將資料保存在這台 iPhone 的瀏覽器。蝦皮連結轉換需由你的蝦皮分潤帳戶產生正式連結，再貼回本 App；尚未串接蝦皮官方 API，也不會假裝自動轉換成功。</div>
+</section>
+
+<section id="products" class="hidden">
+<h2>商品選品管理</h2>
+<div class="panel">
+<label class="fieldlabel">商品名稱</label><input id="pName" placeholder="例如：摺疊手機支架">
+<label class="fieldlabel">一般商品網址</label><input id="pUrl" placeholder="https://...">
+<label class="fieldlabel">分潤網址</label><input id="pAffiliate" placeholder="貼上蝦皮產生的分潤連結">
+<div class="grid2">
+<div><label class="fieldlabel">售價（NT$）</label><input id="pPrice" type="number" placeholder="199"></div>
+<div><label class="fieldlabel">預估分潤率（%）</label><input id="pRate" type="number" placeholder="例如 8"></div>
+</div>
+<div class="grid2">
+<div><label class="fieldlabel">預估月銷量</label><input id="pSales" type="number" placeholder="100"></div>
+<div><label class="fieldlabel">商品評分（1–5）</label><input id="pRating" type="number" min="1" max="5" step=".1" placeholder="4.8"></div>
+</div>
+<button class="primary" onclick="addProduct()">＋ 儲存商品</button>
+</div>
+<h2>商品清單</h2><div id="productList"></div>
+</section>
+
+<section id="links" class="hidden">
+<h2>分潤連結管理</h2>
+<div class="notice">官方方式：登入蝦皮分潤計畫，在「產生推廣連結」貼入一般商品網址並取得連結，再回到這裡保存。可使用 Sub ID 區分 TikTok、Threads 等渠道。</div>
+<p><a href="https://help.shopee.tw/portal/10/article/123919-%E5%A6%82%E4%BD%95%E7%8D%B2%E5%8F%96%E5%88%86%E6%89%B9%E5%88%86%E6%BD%A4%E9%80%A3%E7%B5%90" target="_blank" rel="noopener">查看蝦皮官方分潤連結教學 ↗</a></p>
+<div class="panel"><label class="fieldlabel">商品</label><select id="linkProduct"></select><label class="fieldlabel">已產生的分潤網址</label><input id="linkValue" placeholder="貼上你的分潤網址"><label class="fieldlabel">Sub ID／渠道標記</label><input id="linkSub" placeholder="例如 tiktok_01"><button class="primary" onclick="saveLink()">儲存分潤連結</button></div>
+<div id="linkList"></div>
+</section>
+
+<section id="videos" class="hidden">
+<h2>每日 50 部影片排程</h2>
+<div class="panel">
+<label class="fieldlabel">選擇商品</label><select id="videoProduct"></select>
+<label class="fieldlabel">影片標題</label><input id="vTitle" placeholder="例如：桌面亂到崩潰？這個小物救了我">
+<label class="fieldlabel">AI 影片腳本／旁白</label><textarea id="vScript" placeholder="輸入或貼上 AI 生成的腳本與旁白"></textarea>
+<div class="grid2"><div><label class="fieldlabel">排程日期</label><input id="vDate" type="date"></div><div><label class="fieldlabel">發布平台</label><select id="vPlatform"><option>TikTok</option><option>Threads</option><option>兩者</option></select></div></div>
+<button class="primary" onclick="addVideo()">＋ 加入影片排程</button>
+<button class="secondary" onclick="fill50()">快速建立 50 個排程欄位</button>
+</div>
+<p class="muted">排程只管理任務，不會在背景自動生成 MP4 或自動發布。</p>
+<div id="videoList"></div>
+</section>
+
+<section id="settings" class="hidden">
+<h2>資料與設定</h2>
+<div class="panel">
+<p class="muted">可備份商品、分潤連結及影片排程資料。</p>
+<button class="primary" onclick="exportData()">匯出 JSON 備份</button>
+<label class="fieldlabel" style="display:block;margin-top:14px">還原 JSON 備份</label><input id="importFile" type="file" accept=".json,application/json">
+<button class="secondary" onclick="importData()">匯入備份</button>
+</div>
+<h2>系統狀態</h2><div class="notice">本機版功能：商品管理、收益估算、連結保存、50 部影片任務排程、人工發布狀態、JSON 備份。尚未完成：蝦皮 API 自動轉換、即時熱門商品抓取、AI 直接輸出影片檔、TikTok／Threads 自動上架。請勿在此輸入蝦皮密碼或 API 金鑰。</div>
+</section>
+</div>
+<nav>
+<button class="active" data-tab="dashboard" onclick="showTab('dashboard')">⌂<br>總覽</button>
+<button data-tab="products" onclick="showTab('products')">▣<br>選品</button>
+<button data-tab="links" onclick="showTab('links')">↗<br>連結</button>
+<button data-tab="videos" onclick="showTab('videos')">▶<br>影片</button>
+<button data-tab="settings" onclick="showTab('settings')">⚙<br>設定</button>
+</nav>
+<script>
+const KEY='haowu_ai_4_data';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"products":[],"videos":[]}');
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(t){document.querySelectorAll('main').forEach(x=>x.classList.add('hidden'));['dashboard','products','links','videos','settings'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));render()}
+function addProduct(){let name=pName.value.trim();if(!name)return alert('請輸入商品名稱');db.products.push({id:Date.now(),name,url:pUrl.value.trim(),affiliate:pAffiliate.value.trim(),price:+pPrice.value||0,rate:+pRate.value||0,sales:+pSales.value||0,rating:+pRating.value||0});['pName','pUrl','pAffiliate','pPrice','pRate','pSales','pRating'].forEach(id=>document.getElementById(id).value='');save()}
+function addVideo(){let title=vTitle.value.trim();if(!title)return alert('請輸入影片標題');db.videos.push({id:Date.now(),productId:+videoProduct.value||0,title,script:vScript.value,date:vDate.value,platform:vPlatform.value,status:'待製作'});vTitle.value='';vScript.value='';save()}
+function saveLink(){let p=db.products.find(x=>x.id===+linkProduct.value);if(!p)return alert('請先建立商品');if(!linkValue.value.trim())return alert('請貼上已產生的分潤連結');p.affiliate=linkValue.value.trim();p.sub=linkSub.value.trim();linkValue.value='';linkSub.value='';save()}
+function delProduct(id){if(confirm('確定刪除此商品？')){db.products=db.products.filter(p=>p.id!==id);save()}}
+function delVideo(id){db.videos=db.videos.filter(v=>v.id!==id);save()}
+function setStatus(id,status){let v=db.videos.find(x=>x.id===id);if(v){v.status=status;save()}}
+function fill50(){let date=vDate.value||new Date().toISOString().slice(0,10);for(let i=0;i<50;i++)db.videos.push({id:Date.now()+i,productId:+videoProduct.value||0,title:`第 ${i+1} 部影片（待填標題）`,script:'',date,platform:'TikTok',status:'待製作'});save();alert('已建立 50 個影片排程任務，可逐一編輯內容。')}
+function render(){
+countProducts.textContent=db.products.length;countLinks.textContent=db.products.filter(p=>p.affiliate).length;
+let today=new Date().toISOString().slice(0,10),n=db.videos.filter(v=>v.date===today).length;countVideos.textContent=n+'/50';progress.value=Math.min(n,50);progressText.textContent=n+' / 50 部';
+productList.innerHTML=db.products.length?db.products.map(p=>{let score=Math.min(100,Math.round((p.rate*4)+(p.sales/1000*25)+(p.rating/5*35)));return `<div class="item"><div class="row between"><h3>${esc(p.name)}</h3><span class="tag">收益潛力 ${score}/100</span></div><p class="muted">售價 NT$${p.price}｜預估分潤率 ${p.rate}%｜月銷量 ${p.sales}｜評分 ${p.rating||'未填'}</p>${p.affiliate?`<p class="muted">分潤連結：${esc(p.affiliate)}</p>`:''}<div class="row"><button class="secondary smallbtn" onclick="showTab('links')">管理連結</button><button class="danger smallbtn" onclick="delProduct(${p.id})">刪除</button></div></div>`}).join(''):'<div class="empty">尚未新增商品</div>';
+let opts='<option value="">請選擇商品</option>'+db.products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');linkProduct.innerHTML=opts;videoProduct.innerHTML=opts;
+linkList.innerHTML=db.products.filter(p=>p.affiliate).map(p=>`<div class="item"><b>${esc(p.name)}</b><p class="muted">${esc(p.affiliate)}</p><button class="secondary smallbtn" onclick="navigator.clipboard?.writeText(${JSON.stringify(p.affiliate)}).then(()=>alert('已複製'))">複製連結</button></div>`).join('')||'<div class="empty">尚未保存分潤連結</div>';
+videoList.innerHTML=db.videos.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(v=>`<div class="item"><div class="row between"><h3>${esc(v.title)}</h3><span class="tag">${esc(v.status)}</span></div><p class="muted">${esc(v.date)}｜${esc(v.platform)}｜${esc(db.products.find(p=>p.id===v.productId)?.name||'未指定商品')}</p>${v.script?`<p class="muted">${esc(v.script)}</p>`:''}<div class="row"><button class="secondary smallbtn" onclick="setStatus(${v.id},'製作中')">製作中</button><button class="secondary smallbtn" onclick="setStatus(${v.id},'待人工審核')">送人工審核</button><button class="secondary smallbtn" onclick="setStatus(${v.id},'已發布')">確認已發布</button><button class="danger smallbtn" onclick="delVideo(${v.id})">刪除</button></div></div>`).join('')||'<div class="empty">尚無影片排程</div>';
+}
+function exportData(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='haowu-ai-backup.json';a.click();URL.revokeObjectURL(u)}
+function importData(){let f=importFile.files[0];if(!f)return alert('請先選擇 JSON 檔');let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.products)||!Array.isArray(d.videos))throw 0;db=d;save();alert('匯入成功')}catch(e){alert('檔案格式不正確')}};r.readAsText(f)}
+render();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
